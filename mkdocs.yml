@@ -15,6 +15,7 @@ nav:
       - Quantization: quantization.md
       - Experiments: experiments.md
       - Interoperability: interoperability.md
+      - Verified models: verified-models.md
       - Performance and scaling: performance-and-scaling.md
   - Verification:
       - verify (any model): verify.md

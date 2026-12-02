@@ -89,7 +89,7 @@ config files (one variant each; the first is the baseline). `--out FILE.json` (a
 Behavioural checks on any causal LM. Choose the model with exactly one of `--hf ID_OR_DIR`, `--hf-config FILE_OR_DIR`
 (random weights, offline), `--factory package.module:function`, `--checkpoint DIR`, `--config FILE`. Other options:
 `--cross-check`, `--categories`, `--exclude`, `--no-stress`, `--max-fp64-params`, `--device`, `--dtype`, `--seed`,
-`--vocab-size`, `--strict`, `--out`. Details: [verify](verify.md).
+`--vocab-size`, `--strict`, `--out`, `--html`, `--badge`. Details: [verify](verify.md).
 
 ## `oglodon validate CONFIG`
 
