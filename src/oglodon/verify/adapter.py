@@ -71,6 +71,10 @@ class CausalLMAdapter:
             params = set(inspect.signature(fn).parameters)
         except (TypeError, ValueError):
             params = set()
+        cache_arg = next((name for name in ("cache", "past_key_values") if name in params), None)
+        if supports_cache is True and cache_arg is None:
+            cache_arg = "past_key_values"
+        self._cache_arg = cache_arg
         self.supports_mask = ("attention_mask" in params) if supports_mask is None else supports_mask
         self.supports_positions = (
             ("position_ids" in params) if supports_positions is None else supports_positions
@@ -78,9 +82,7 @@ class CausalLMAdapter:
         if forward is not None and supports_mask is None:
             self.supports_mask = "attention_mask" in params
         self.supports_cache = (
-            ("use_cache" in params and "past_key_values" in params)
-            if supports_cache is None
-            else supports_cache
+            ("use_cache" in params and cache_arg is not None) if supports_cache is None else supports_cache
         )
         self.supports_labels = ("labels" in params) if supports_labels is None else supports_labels
         self.config = getattr(model, "config", None)
@@ -126,15 +128,19 @@ class CausalLMAdapter:
         """Logits for all positions computed as prefill + ``chunk``-sized steps with the model's KV cache."""
         if not self.supports_cache or self._forward is not None:
             raise NotImplementedError("model has no use_cache / past_key_values interface")
+        cache_arg = self._cache_arg or "past_key_values"
         out = self.model(input_ids[:, :prefill], use_cache=True)
         pieces = [extract_logits(out)]
-        past = getattr(out, "past_key_values", None)
+        past = getattr(out, "cache", None)
+        if past is None:
+            past = getattr(out, "past_key_values", None)
         if past is None:
             raise NotImplementedError("model did not return past_key_values with use_cache=True")
         for s in range(prefill, input_ids.shape[1], chunk):
-            out = self.model(input_ids[:, s : s + chunk], past_key_values=past, use_cache=True)
+            out = self.model(input_ids[:, s : s + chunk], **{cache_arg: past, "use_cache": True})
             pieces.append(extract_logits(out))
-            past = out.past_key_values
+            next_past = getattr(out, "cache", None)
+            past = next_past if next_past is not None else getattr(out, "past_key_values", None)
         return torch.cat(pieces, dim=1)
 
     # --------------------------------------------------------------------------- derived

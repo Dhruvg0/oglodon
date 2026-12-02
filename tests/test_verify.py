@@ -1,5 +1,7 @@
 """``oglodon.verify``: model-agnostic checks must pass on correct models of any origin and FAIL on planted bugs."""
 
+from types import SimpleNamespace
+
 import pytest
 import torch
 from torch import nn
@@ -75,6 +77,24 @@ def test_verification_does_not_modify_the_model():
 
 
 # ------------------------------------------------------------------------------ capability handling
+def test_cache_named_interface_is_supported():
+    class CacheNamed(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.inner = TinyLM()
+            self.config = self.inner.config
+
+        def forward(self, input_ids, cache=None, use_cache=False):
+            out = self.inner(input_ids, past_key_values=cache, use_cache=use_cache)
+            return SimpleNamespace(logits=out.logits, cache=out.past_key_values)
+
+    adapter = CausalLMAdapter(CacheNamed())
+    ids = torch.randint(0, 40, (2, 8))
+
+    assert adapter.supports_cache
+    torch.testing.assert_close(adapter.cached_logits(ids, prefill=3), adapter.logits(ids))
+
+
 def test_bare_logits_model_skips_what_it_cannot_do_and_never_passes_it():
     class Bare(nn.Module):
         def __init__(self):
