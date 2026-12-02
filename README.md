@@ -96,6 +96,10 @@ oglodon verify --hf HuggingFaceTB/SmolLM2-135M --cross-check --dtype float32
 
 Skipped or unsupported checks are reported as such and are never counted as passed.
 
+Test your own model in one line (pytest or CI): `from oglodon.verify import assert_causal_lm_ok`, then
+`assert_causal_lm_ok(MyModel())`. The [bug zoo](https://github.com/Dhruvg0/oglodon/blob/main/docs/verify.md#the-bug-zoo-what-verify-catches-and-what-it-cannot)
+lists what `verify` catches and what it cannot. When a check fails, `verify` also prints the likely cause.
+
 ## What has been tested
 
 | Verified | Not yet |

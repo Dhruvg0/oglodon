@@ -50,6 +50,90 @@ trained behaviour and the report labels which weights each message refers to.
 * `skipped` / `unsupported`: not run (missing capability / environment cannot run it). Never counted as passed.
 * `report.passed` means no failure and at least one pass; `report.complete` means nothing was skipped.
 
+## Share the result: HTML report and badge
+
+```bash
+oglodon verify --hf HuggingFaceTB/SmolLM2-135M --html report.html --badge verify.svg
+```
+
+`--html` writes one self-contained page (no scripts, no network requests, all text escaped) with every check, the
+likely causes and the run details. `--badge` writes a small SVG, `oglodon verify | 18/18 pass`. It is green only when
+nothing failed, something passed and nothing was skipped; otherwise it is orange (`warning` or skipped checks) or red
+(`N fail`). The badge states the counts of one run; it is not a certificate that the model is correct.
+
+## Use it in your tests and CI
+
+For your own model, one line inside a test is enough:
+
+```python
+from oglodon.verify import assert_causal_lm_ok
+
+
+def test_my_model_is_a_correct_causal_lm():
+    assert_causal_lm_ok(MyModel())  # raises AssertionError listing every failed check
+```
+
+By default only failed checks raise. `assert_causal_lm_ok(model, strict=True)` also raises on warnings and on skipped
+or unsupported checks, so nothing can go untested without you noticing. It returns the report, and extra keyword
+arguments go to `verify_causal_lm`. In GitHub Actions it is just a pytest run:
+
+```yaml
+- run: pip install oglodon-transformer pytest
+- run: pytest tests/test_model_correctness.py
+```
+
+## Likely causes: what the failures probably mean
+
+A failed check says which property broke. `oglodon verify` (and `assert_causal_lm_ok`) then adds a short block of **likely
+causes**, for example a failed future-independence check becomes "the causal mask is missing, or off by one
+(`j <= i + 1`)". The same function is available from Python:
+
+```python
+from oglodon.verify import diagnose, format_diagnoses, verify_causal_lm
+
+report = verify_causal_lm(MyModel())
+print(format_diagnoses(diagnose(report)))
+```
+
+How to read it:
+
+* It is a **hint, not a proof**. Each entry lists the checks it is based on, and a different bug can produce the same
+  pattern. It never changes a check's status.
+* It reports a root cause once. A model that sees the future also disagrees with its own cache, so only the leak is
+  named. A model that is non-deterministic (for example dropout left on in eval mode) fails almost everything, so only that
+  is named, with a note to fix it and run again.
+* A check that crashed is not used as evidence, and passed, skipped and unsupported checks are never explained.
+* With `--cross-check`, a logit mismatch between two implementations with identical weights gets a checklist of the
+  conventions that usually differ: RoPE pairing, grouped-query grouping, attention scale, RoPE base, norm epsilon,
+  activation and biases. If only the large random weights expose the difference, that is called out, because it is typical
+  of attention-scale and RoPE mistakes.
+
+Every one of the 11 behavioural bugs in the bug zoo below is named with the right cause and no other. The 4 convention bugs
+produce no hint from `verify` alone, because it cannot see them.
+
+## The bug zoo: what `verify` catches and what it cannot
+
+`oglodon.verify.zoo` contains `ZooLM`, a small RoPE + GQA + KV-cache language model that is not an Oglodon model, with 15
+well-known implementation bugs you can switch on one at a time (`ZooLM("off_by_one_leak")`). Run the whole set:
+
+```bash
+python -m oglodon.verify.zoo --out zoo.json
+```
+
+For each bug it reports whether `verify` **caught** it (a failed check), only **flagged** it (a warning) or **missed** it,
+and whether a **reference comparison** (the same weights through a clean implementation) would have caught it. Result with
+seed 0 (identical for seeds 0 to 7):
+
+| kind | bugs | `verify` alone | reference comparison |
+|---|---|---|---|
+| behavioural (11) | future leak, off-by-one leak, padding mask ignored, batch mixing, unshifted loss, cache in wrong order, no position offset with cache, dropout in eval, wrong backward, `-inf` mask giving NaN, detached embeddings | 10 caught, 1 flagged (detached embeddings: a warning, not a failure) | 4 of 11 |
+| convention (4) | RoPE half-split pairing, wrong GQA grouping, missing attention scale, wrong RoPE base | **0 caught** | 4 of 4 |
+
+The correct model (control) passes every check. Read the table as the honest limit of behavioural testing: `verify` finds
+bugs that break a property every causal LM must have, and cannot see a mistake that still gives a self-consistent model.
+Those need a reference implementation, which is what `oglodon verify --cross-check` and `oglodon validate` provide. The zoo
+is a small, hand-picked set of bugs, not a survey of all bugs: do not read "10 of 11" as a general detection rate.
+
 ## Limits (be aware)
 
 * Invariants are necessary, not sufficient: a model can satisfy all of them and still be wrong (for example a

@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+from oglodon import __version__
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "prepublish_check.py"
 
 
@@ -15,7 +17,7 @@ def test_metadata_checks_catch_placeholder_author_and_pass_the_rest():
     mod = load()
     meta = {
         "project": {
-            "version": "0.4.1",
+            "version": __version__,
             "authors": [{"name": "Oglodon contributors"}],
             "urls": {"Homepage": "https://github.com/Dhruvg0/Oglodon"},
         }

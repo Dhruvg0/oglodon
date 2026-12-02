@@ -459,9 +459,24 @@ def _verify(args: argparse.Namespace) -> int:
         report.metadata["cross_check"] = "oglodon.convert.from_hf_llama"
     print(f"source: {source}")
     print(report)
+    from .verify.explain import diagnose, format_diagnoses
+
+    hints = format_diagnoses(diagnose(report))
+    if hints:
+        print()
+        print(hints)
     if args.out:
         report.save(args.out)
         print(f"report written to {args.out}")
+    if args.html or args.badge:
+        from .verify.html_report import render_badge, render_html
+
+        if args.html:
+            Path(args.html).write_text(render_html(report), encoding="utf-8")
+            print(f"HTML report written to {args.html}")
+        if args.badge:
+            Path(args.badge).write_text(render_badge(report), encoding="utf-8")
+            print(f"badge written to {args.badge}")
     if report.failures:
         return 1
     if args.strict and not report.complete:
@@ -654,6 +669,8 @@ def main(argv: list[str] | None = None) -> int:
         help="also convert a Hugging Face Llama/Mistral model to Oglodon and compare the two implementations",
     )
     w.add_argument("--out", help="write the JSON report here")
+    w.add_argument("--html", help="write a self-contained HTML report here")
+    w.add_argument("--badge", help="write an SVG badge (oglodon verify | N/M pass) here")
     w.add_argument(
         "--strict", action="store_true", help="exit 1 also if any check was skipped or unsupported"
     )

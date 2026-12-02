@@ -151,3 +151,32 @@ def verify_causal_lm(
         res.duration_s = round(time.perf_counter() - t0, 4)
         report.checks.append(res)
     return report
+
+
+def assert_causal_lm_ok(model: Any, *, strict: bool = False, **kwargs: Any) -> ValidationReport:
+    """Run :func:`verify_causal_lm` and raise ``AssertionError`` (listing every problem) if the model is not OK.
+
+    Made for test suites: ``assert_causal_lm_ok(MyModel())`` inside a pytest function, or in CI.
+
+    By default only *failed* checks (or a report with no passing check at all) raise. With ``strict=True`` a warning,
+    a skipped check or an unsupported check also raises, so nothing can go untested without you noticing.
+    The report is returned so you can inspect or save it. Extra keyword arguments go to ``verify_causal_lm``.
+    """
+    report = verify_causal_lm(model, **kwargs)
+    problems = list(report.failures)
+    if strict:
+        problems += report.warnings + report.skipped + report.unsupported
+    if problems:
+        lines = [f"  {c.status.value.upper():<11} {c.name}: {c.detail}" for c in problems]
+        from .explain import diagnose, format_diagnoses
+
+        hints = format_diagnoses(diagnose(report))
+        raise AssertionError(
+            f"{len(problems)} of {len(report.checks)} verification checks did not pass:\n"
+            + "\n".join(lines)
+            + (f"\n\n{hints}" if hints else "")
+            + "\nRun `oglodon verify` (or print the returned report) for the full picture."
+        )
+    if not report.passed:
+        raise AssertionError("no verification check passed, so nothing about this model was actually tested")
+    return report

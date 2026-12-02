@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 — verify you can trust and act on
+
+- `oglodon verify --html PATH` writes a self-contained, escaped HTML report; `--badge PATH` writes an SVG badge with the pass count.
+
+### Added
+- **Likely causes** (`oglodon.verify.diagnose`, `format_diagnoses`): `oglodon verify` and `assert_causal_lm_ok` now print what a failure
+  probably means (missing or off-by-one causal mask, padding mask ignored, cache position offset, unshifted loss, dead
+  parameters, RoPE/GQA/scale conventions in a cross-check ...). A hint, never a proof: it names its evidence, reports a root
+  cause once, ignores crashed checks and never changes a status.
+- **Verified-models table** (`docs/verified-models.md`) and `scripts/verified_models.py`, which cross-checks several Hugging Face
+  models and writes the table from real reports. Only SmolLM2-135M has been run so far; the other rows say "not run yet".
+- **`assert_causal_lm_ok(model)`** (`oglodon.verify`): one line for a pytest test or CI job. Raises `AssertionError` listing every
+  failed check; `strict=True` also raises on warnings and skipped checks.
+- **Bug zoo** (`python -m oglodon.verify.zoo`, `oglodon.verify.zoo.ZooLM`): 15 planted, realistic Transformer bugs, and a report
+  of which ones `verify` catches. Result: 10 of 11 behavioural bugs caught (1 flagged as a warning), 0 of 4 convention bugs
+  (RoPE pairing, GQA grouping, attention scale, RoPE base); a reference comparison catches those 4. Documents the limit of
+  behavioural testing instead of hiding it.
+
+### Fixed
+- The test suite and release scripts also read and write files as UTF-8 explicitly.
+
 ## 0.4.1
 
 ### Fixed
