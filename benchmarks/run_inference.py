@@ -15,9 +15,7 @@ NEW_TOKENS = 32
 
 torch.manual_seed(42)
 
-model = Oglodon.from_pretrained(
-    "run1", device=DEVICE
-).eval()
+model = Oglodon.from_pretrained("run1", device=DEVICE).eval()
 
 
 def sync():
@@ -75,11 +73,7 @@ def benchmark(model, x, use_cache):
         "total_latency_ms": latency * 1000,
         "ttft_ms": statistics.median(ttfts) * 1000,
         "tokens_per_sec": NEW_TOKENS * x.shape[0] / latency,
-        "peak_vram_mib": (
-            torch.cuda.max_memory_allocated() / 1024**2
-            if DEVICE == "cuda"
-            else None
-        ),
+        "peak_vram_mib": (torch.cuda.max_memory_allocated() / 1024**2 if DEVICE == "cuda" else None),
         "raw_latency_seconds": latencies,
         "raw_ttft_seconds": ttfts,
     }, outputs[0]
@@ -92,7 +86,6 @@ print("PyTorch:", torch.__version__)
 print("CPU threads:", torch.get_num_threads())
 
 for context in [16, 32, 64, 96]:
-
     x = torch.randint(
         0,
         model.config.vocab_size,
@@ -103,10 +96,7 @@ for context in [16, 32, 64, 96]:
     cached, cached_ids = benchmark(model, x, True)
     uncached, uncached_ids = benchmark(model, x, False)
 
-    speedup = (
-        uncached["total_latency_ms"]
-        / cached["total_latency_ms"]
-    )
+    speedup = uncached["total_latency_ms"] / cached["total_latency_ms"]
 
     agreement = torch.equal(cached_ids, uncached_ids)
 
@@ -134,11 +124,7 @@ report = {
         "platform": platform.platform(),
         "processor": platform.processor(),
         "device": DEVICE,
-        "gpu": (
-            torch.cuda.get_device_name(0)
-            if DEVICE == "cuda"
-            else None
-        ),
+        "gpu": (torch.cuda.get_device_name(0) if DEVICE == "cuda" else None),
         "torch": torch.__version__,
         "threads": torch.get_num_threads(),
         "repeats": REPEATS,

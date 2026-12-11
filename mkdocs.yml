@@ -17,6 +17,7 @@ nav:
       - Interoperability: interoperability.md
       - Verified models: verified-models.md
       - Performance and scaling: performance-and-scaling.md
+      - Benchmark Results: benchmark_results.md
   - Verification:
       - verify (any model): verify.md
       - validate (Oglodon): validation.md

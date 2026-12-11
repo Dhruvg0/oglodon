@@ -16,7 +16,7 @@ FENCE = re.compile(r"```(\w*)\n(.*?)```", re.S)
 
 def blocks(lang):
     for page in PAGES:
-        for m in FENCE.finditer(page.read_text()):
+        for m in FENCE.finditer(page.read_text(encoding="utf-8")):
             if m.group(1) == lang:
                 yield page.name, m.group(2)
 
@@ -69,7 +69,7 @@ def test_python_snippets_are_valid_syntax():
 
 
 def test_every_page_is_in_the_navigation():
-    nav = (DOCS.parent / "mkdocs.yml").read_text()
+    nav = (DOCS.parent / "mkdocs.yml").read_text(encoding="utf-8")
     for page in PAGES:
         assert page.name in nav, f"{page.name} is not in mkdocs.yml"
 
