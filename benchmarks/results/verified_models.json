@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-06",
+  "machine": "Windows-11-10.0.26300-SP0, Python 3.13.9, device default, float32",
+  "rows": [
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M",
+      "status": "ok",
+      "exit_code": 0,
+      "checks_total": 23,
+      "counts": {
+        "pass": 23,
+        "warning": 0,
+        "fail": 0,
+        "skipped": 0,
+        "unsupported": 0
+      },
+      "logit_diff_given_weights": 4.9591064453125e-05,
+      "logit_diff_stress_weights": 8.693337440490723e-05,
+      "loss_diff": 5.489606245134837e-06,
+      "greedy": "pass",
+      "failed_checks": [],
+      "dtype": "float32",
+      "device": "cpu",
+      "torch": null,
+      "transformers": null
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M",
+      "status": "ok",
+      "exit_code": 0,
+      "checks_total": 23,
+      "counts": {
+        "pass": 18,
+        "warning": 0,
+        "fail": 0,
+        "skipped": 0,
+        "unsupported": 5
+      },
+      "logit_diff_given_weights": 3.600120544433594e-05,
+      "logit_diff_stress_weights": 0.0001010894775390625,
+      "loss_diff": 3.681378046849204e-06,
+      "greedy": "pass",
+      "failed_checks": [],
+      "dtype": "float32",
+      "device": "cpu",
+      "torch": null,
+      "transformers": null
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B",
+      "status": "failed",
+      "exit_code": 1,
+      "checks_total": 23,
+      "counts": {
+        "pass": 16,
+        "warning": 0,
+        "fail": 2,
+        "skipped": 0,
+        "unsupported": 5
+      },
+      "logit_diff_given_weights": 0.0006136894226074219,
+      "logit_diff_stress_weights": 0.007495880126953125,
+      "loss_diff": 7.41201357357113e-05,
+      "greedy": "pass",
+      "failed_checks": [
+        "causality.prefix_consistency",
+        "causality.padding_invariance"
+      ],
+      "dtype": "float32",
+      "device": "cpu",
+      "torch": null,
+      "transformers": null
+    }
+  ]
+}

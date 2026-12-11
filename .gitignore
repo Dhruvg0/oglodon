@@ -1,21 +1,38 @@
+# Python artifacts
 __pycache__/
+*.py[cod]
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
 .ruff_cache/
+
+# Build artifacts
 dist/
 build/
+
+# Local environments
 .venv/
+venv/
+.env
+
+# Local datasets
+/my_texts/
+/validation_full.txt
+/validation.txt
+
+# Generated model runs
+/run1/
+/run1-int8/
+/run1-int8-g4/
+/run1-int8-g8/
+
+# Model checkpoints
+*.safetensors
 *.pt
-checkpoint*/
-site/
-.mypy_cache/
-*.pyc
+*.pth
+*.ckpt
+
+# IDE and OS artifacts
+.vscode/
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-.ipynb_checkpoints/
-oglodon_runs/
-runs/
-*.bin
-*.safetensors
