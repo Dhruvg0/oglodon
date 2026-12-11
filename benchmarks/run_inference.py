@@ -1,10 +1,11 @@
-import time
-import statistics
-import platform
 import json
+import platform
+import statistics
+import time
 from pathlib import Path
 
 import torch
+
 from oglodon.models.gpt import Oglodon
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
