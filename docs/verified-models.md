@@ -284,7 +284,7 @@ Models that cannot be downloaded, converted or evaluated are
 reported as not run, together with the corresponding reason.
 
 The script is available in the source repository at
-[`scripts/verified_models.py`](../scripts/verified_models.py).
+[`scripts/verified_models.py`](https://github.com/Dhruvg0/oglodon/blob/main/scripts/verified_models.py).
 It is not included as a standalone script in the PyPI package.
 
 ## Raw Experimental Artifacts
@@ -294,9 +294,9 @@ reported verification results.
 
 | Artifact | Description |
 |---|---|
-| [Verified models JSON](../benchmarks/results/verified_models.json) | Machine-readable pretrained-model results |
-| [Qwen float32 report](../benchmarks/results/qwen.html) | Original verification report containing two failed checks |
-| [Qwen float64 report](../benchmarks/results/qwen64.html) | Follow-up causality verification |
+| [Verified models JSON](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/verified_models.json) | Machine-readable pretrained-model results |
+| [Qwen float32 report](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/qwen.html) | Original verification report containing two failed checks |
+| [Qwen float64 report](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/qwen64.html) | Follow-up causality verification |
 | [Benchmark results](benchmark_results.md) | Training, inference, attention and quantization experiments |
 
 ## Understanding Verification Status

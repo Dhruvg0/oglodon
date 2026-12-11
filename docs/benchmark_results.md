@@ -265,15 +265,15 @@ Each output checkpoint directory contains `quantization_report.json` with exact 
 
 Existing artifacts in the reviewed repository snapshot:
 
-- [Training report](../run1/training_report.json)
-- [Training settings](../run1/train_settings.json)
-- [Model configuration](../run1/config.json)
-- [Local verification report](../report.html)
-- [Pretrained verification summary](../verified_models.md)
-- [Pretrained verification JSON](../verified_models.json)
-- [Qwen FP32 report](../qwen.html) and [FP64 follow-up](../qwen64.html)
-- [Attention benchmark runner](../benchmarks/run_comparison.py)
-- [Attention benchmark implementation](../src/oglodon/benchmarks/compare.py)
+- [Training report](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/training_report.json)
+- [Training settings](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/train_settings.json)
+- [Model configuration](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/config.json)
+- [Local verification report](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/run1_verification.html)
+- [Pretrained verification summary](verified-models.md)
+- [Pretrained verification JSON](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/verified_models.json)
+- [Qwen FP32 report](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/qwen.html) and [FP64 follow-up](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/results/qwen64.html)
+- [Attention benchmark runner](https://github.com/Dhruvg0/oglodon/blob/main/benchmarks/run_comparison.py)
+- [Attention benchmark implementation](https://github.com/Dhruvg0/oglodon/blob/main/src/oglodon/benchmarks/compare.py)
 
 Artifacts generated in the subsequent local runs (retain and commit or attach them before publishing; their presence in the current Git repository has not been verified):
 
