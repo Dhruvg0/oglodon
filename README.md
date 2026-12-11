@@ -112,39 +112,6 @@ flowchart TD
     class J,M check
 ```
 
-### Decoder-only Transformer
-
-The diagram shows the pre-normalized residual block. Attention, position handling, normalization and feed-forward variants are configurable.
-
-```mermaid
-flowchart TD
-    T["Input token IDs"] --> EMB["Token embedding"]
-    EMB --> X["Hidden states"]
-    subgraph BLOCK["Decoder block × N"]
-        X --> N1["RMSNorm / LayerNorm"]
-        N1 --> Q["Q, K, V projections"]
-        Q --> P["Position handling: RoPE / ALiBi / learned"]
-        P --> A["Causal attention: MHA / GQA / MQA"]
-        K["KV cache — generation"] <--> A
-        A --> O["Output projection"]
-        X --> ADD1((+))
-        O --> ADD1
-        ADD1 --> N2["RMSNorm / LayerNorm"]
-        N2 --> FF["Feed-forward: SwiGLU / GeGLU / GELU / ReLU²"]
-        FF --> ADD2((+))
-        ADD1 --> ADD2
-    end
-    ADD2 --> N3["Final normalization"]
-    N3 --> LM["Language-model head"]
-    LM --> LOG["Vocabulary logits"]
-    classDef core fill:#214c78,stroke:#78a9d6,color:#fff
-    classDef cache fill:#17685e,stroke:#69b9aa,color:#fff
-    class A,FF,LM core
-    class K cache
-```
-
-Position handling is schematic: learned position embeddings are applied at the input, RoPE operates on queries and keys, and ALiBi biases attention scores.
-
 ## Verification
 
 ### Test a model independently of its training loss
